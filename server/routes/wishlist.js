@@ -1,28 +1,31 @@
 import { Router } from 'express'
-import db from '../db.js'
+import { User } from '../models/User.js'
+import { Product } from '../models/Product.js'
 import { requireAuth } from '../auth.js'
 
 const router = Router()
 router.use(requireAuth)
 
-const ids = (userId) =>
-  db.prepare('SELECT product_id FROM wishlist WHERE user_id = ?').all(userId).map((r) => r.product_id)
+const getIds = async (userId) => {
+  const user = await User.findById(userId).select('wishlist').lean()
+  return (user?.wishlist ?? []).slice().sort((a, b) => a - b)
+}
 
-router.get('/', (req, res) => res.json({ ids: ids(req.userId) }))
+router.get('/', async (req, res) => res.json({ ids: await getIds(req.userId) }))
 
 // Toggle: adds if missing, removes if present
-router.post('/:productId', (req, res) => {
+router.post('/:productId', async (req, res) => {
   const productId = Number(req.params.productId)
-  if (!db.prepare('SELECT 1 FROM products WHERE id = ?').get(productId)) {
+  if (!Number.isInteger(productId) || !(await Product.exists({ id: productId }))) {
     return res.status(404).json({ error: 'Product not found.' })
   }
-  const existing = db.prepare('SELECT 1 FROM wishlist WHERE user_id = ? AND product_id = ?').get(req.userId, productId)
-  if (existing) {
-    db.prepare('DELETE FROM wishlist WHERE user_id = ? AND product_id = ?').run(req.userId, productId)
-  } else {
-    db.prepare('INSERT INTO wishlist (user_id, product_id) VALUES (?, ?)').run(req.userId, productId)
-  }
-  res.json({ liked: !existing, ids: ids(req.userId) })
+
+  const alreadySaved = await User.exists({ _id: req.userId, wishlist: productId })
+  await User.updateOne(
+    { _id: req.userId },
+    alreadySaved ? { $pull: { wishlist: productId } } : { $addToSet: { wishlist: productId } }
+  )
+  res.json({ liked: !alreadySaved, ids: await getIds(req.userId) })
 })
 
 export default router

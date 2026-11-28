@@ -1,58 +1,75 @@
 import { Router } from 'express'
-import db, { parseProduct, FREE_SHIPPING_THRESHOLD, SHIPPING_FEE } from '../db.js'
+import { Order, toOrderJSON } from '../models/Order.js'
+import { Product } from '../models/Product.js'
+import { nextSeq } from '../models/Counter.js'
+import { FREE_SHIPPING_THRESHOLD, SHIPPING_FEE } from '../db.js'
 import { requireAuth } from '../auth.js'
 
 const router = Router()
 router.use(requireAuth)
 
 // Prices are always read from the database — never trusted from the client.
-router.post('/', (req, res) => {
-  const items = req.body?.items
+// Returns { error } or { lines, subtotal, shipping, total }.
+export function priceOrder(items, productsById) {
   if (!Array.isArray(items) || items.length === 0 || items.length > 50) {
-    return res.status(400).json({ error: 'Your cart is empty.' })
+    return { error: 'Your cart is empty.' }
   }
 
-  const getProduct = db.prepare('SELECT * FROM products WHERE id = ?')
   const lines = []
   for (const it of items) {
-    const row = getProduct.get(Number(it?.productId))
-    if (!row) return res.status(400).json({ error: 'A product in your cart no longer exists.' })
-    const product = parseProduct(row)
+    const product = productsById.get(Number(it?.productId))
+    if (!product) return { error: 'A product in your cart no longer exists.' }
+
     const qty = Number(it.qty)
     if (!Number.isInteger(qty) || qty < 1 || qty > 20) {
-      return res.status(400).json({ error: `Invalid quantity for ${product.name}.` })
+      return { error: `Invalid quantity for ${product.name}.` }
     }
     if (!product.colors.includes(it.color) || !product.sizes.includes(it.size)) {
-      return res.status(400).json({ error: `Invalid color or size for ${product.name}.` })
+      return { error: `Invalid color or size for ${product.name}.` }
     }
     lines.push({ product, color: it.color, size: it.size, qty })
   }
 
   const subtotal = lines.reduce((n, l) => n + l.product.price * l.qty, 0)
   const shipping = subtotal >= FREE_SHIPPING_THRESHOLD ? 0 : SHIPPING_FEE
-  const total = subtotal + shipping
+  return { lines, subtotal, shipping, total: subtotal + shipping }
+}
 
-  const place = db.transaction(() => {
-    const info = db
-      .prepare('INSERT INTO orders (user_id, subtotal, shipping, total) VALUES (?, ?, ?, ?)')
-      .run(req.userId, subtotal, shipping, total)
-    const insertItem = db.prepare(
-      'INSERT INTO order_items (order_id, product_id, name, category, color, size, price, qty) VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
-    )
-    for (const l of lines) {
-      insertItem.run(info.lastInsertRowid, l.product.id, l.product.name, l.product.category, l.color, l.size, l.product.price, l.qty)
-    }
-    return info.lastInsertRowid
+router.post('/', async (req, res) => {
+  const items = req.body?.items
+  const ids = Array.isArray(items)
+    ? [...new Set(items.map((i) => Number(i?.productId)).filter(Number.isInteger))]
+    : []
+  const products = ids.length ? await Product.find({ id: { $in: ids } }).lean() : []
+
+  const priced = priceOrder(items, new Map(products.map((p) => [p.id, p])))
+  if (priced.error) return res.status(400).json({ error: priced.error })
+
+  const order = await Order.create({
+    orderNumber: await nextSeq('order'),
+    user: req.userId,
+    subtotal: priced.subtotal,
+    shipping: priced.shipping,
+    total: priced.total,
+    items: priced.lines.map((l) => ({
+      productId: l.product.id,
+      name: l.product.name,
+      category: l.product.category,
+      color: l.color,
+      size: l.size,
+      price: l.product.price,
+      qty: l.qty,
+    })),
   })
 
-  const orderId = place()
-  res.status(201).json({ order: { id: orderId, subtotal, shipping, total } })
+  res.status(201).json({
+    order: { id: order.orderNumber, subtotal: order.subtotal, shipping: order.shipping, total: order.total },
+  })
 })
 
-router.get('/', (req, res) => {
-  const orders = db.prepare('SELECT * FROM orders WHERE user_id = ? ORDER BY id DESC').all(req.userId)
-  const getItems = db.prepare('SELECT * FROM order_items WHERE order_id = ?')
-  res.json({ orders: orders.map((o) => ({ ...o, items: getItems.all(o.id) })) })
+router.get('/', async (req, res) => {
+  const orders = await Order.find({ user: req.userId }).sort({ orderNumber: -1 }).lean()
+  res.json({ orders: orders.map(toOrderJSON) })
 })
 
 export default router

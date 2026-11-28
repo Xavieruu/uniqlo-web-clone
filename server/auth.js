@@ -8,8 +8,7 @@ if (!SECRET) {
   console.warn('[auth] JWT_SECRET not set — using an insecure development secret.')
 }
 
-export const signToken = (user) =>
-  jwt.sign({ sub: user.id }, SECRET, { expiresIn: '7d' })
+export const signToken = (user) => jwt.sign({ sub: String(user._id) }, SECRET, { expiresIn: '7d' })
 
 export function requireAuth(req, res, next) {
   const header = req.headers.authorization || ''
@@ -17,6 +16,10 @@ export function requireAuth(req, res, next) {
   if (!token) return res.status(401).json({ error: 'Please log in first.' })
   try {
     const payload = jwt.verify(token, SECRET)
+    // Tokens issued by the old Postgres/SQLite versions had numeric ids — treat them as expired.
+    if (typeof payload.sub !== 'string' || !/^[a-f0-9]{24}$/i.test(payload.sub)) {
+      return res.status(401).json({ error: 'Session expired. Please log in again.' })
+    }
     req.userId = payload.sub
     next()
   } catch {

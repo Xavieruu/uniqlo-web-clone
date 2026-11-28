@@ -3,7 +3,7 @@ import path from 'node:path'
 import fs from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import express from 'express'
-import './db.js'
+import { initDb } from './db.js'
 import authRoutes from './routes/auth.js'
 import productRoutes from './routes/products.js'
 import wishlistRoutes from './routes/wishlist.js'
@@ -35,5 +35,14 @@ app.use((err, _req, res, _next) => {
   console.error(err)
   res.status(err.status || 500).json({ error: err.status ? err.message : 'Something went wrong.' })
 })
+
+try {
+  await initDb()
+} catch (err) {
+  console.error('\n[db] Could not connect to MongoDB:', err.message)
+  console.error('     Check MONGODB_URI in your .env, your database password, and that your IP address')
+  console.error('     is allowed under Network Access in MongoDB Atlas.\n')
+  process.exit(1)
+}
 
 app.listen(PORT, () => console.log(`UNIQLO API running on http://localhost:${PORT}`))
