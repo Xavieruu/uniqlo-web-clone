@@ -1,6 +1,6 @@
 # UNIQLO Web App (Full-Stack Prototype)
 
-A responsive, interactive React storefront inspired by UNIQLO, now with a Node.js/Express backend and SQLite database. It includes Home, About, Products and Orders pages, user accounts, a server-side wishlist, and a cart that checks out into real saved orders.
+A responsive, interactive React storefront inspired by UNIQLO, with a Node.js/Express backend and a MongoDB Atlas database (via Mongoose). It includes Home, About, Products and Orders pages, user accounts, a server-side wishlist, and a cart that checks out into saved orders.
 
 > **Academic project:** This is a student project and is **not affiliated with, endorsed by, or connected to UNIQLO Co., Ltd. or Fast Retailing**. Brand names, logos, and trademarks belong to their respective owners and are used here for educational purposes only.
 
@@ -8,13 +8,15 @@ A responsive, interactive React storefront inspired by UNIQLO, now with a Node.j
 
 ## ⚠️ Important Notices
 
-- **Demo-grade backend.** It is meant for learning and local use, not for production traffic.
+- **Demo-grade backend.** It is meant for learning, not for production traffic.
 - **No real payments.** Checkout only records an order in the database. No payment, delivery, or email is processed.
-- **Local database.** Data is stored in a SQLite file (`server/data/uniqlo.db`) created on first run. It is git-ignored and will not be in the repo, so each machine starts with a fresh catalog and no accounts.
-- **Change the JWT secret.** Without a `.env` file the server falls back to an insecure development secret (and warns you). Always set `JWT_SECRET` when deploying anywhere.
+- **You need your own database.** The app connects to MongoDB through `MONGODB_URI`. No database is included in the repo, so each person sets up their own free MongoDB Atlas cluster (see below).
+- **Never commit `.env`.** It holds your database password and JWT secret. It is already in `.gitignore`.
+- **Change the JWT secret.** Without `JWT_SECRET` the server falls back to an insecure development secret (and warns you).
+- **Atlas only accepts connections from allowed IP addresses.** If your IP changes (new Wi-Fi, mobile hotspot), add it again under Network Access in Atlas, or the API cannot connect.
 - **Sample content.** Product names, prices (₱), sizes, and the company timeline are sample data and may not be accurate. Images may be placeholders until replaced.
 - **Features not yet implemented:** product detail pages, password reset / email verification, order cancellation, an admin panel, footer / contact / store locator.
-- The cart itself is still stored in the browser (`localStorage`) until checkout.
+- The cart itself is stored in the browser (`localStorage`) until checkout.
 
 ---
 
@@ -22,13 +24,13 @@ A responsive, interactive React storefront inspired by UNIQLO, now with a Node.j
 
 | | |
 |---|---|
-| **Developer** | Ashton Xavier E. Maitim |
-| **School** | National University Manila |
+| **Developer** | Xavier |
+| **School** | National University Manila (NU Manila) |
 | **Program** | Bachelor of Science in Information Technology |
-| **Block / Section** | INF241 |
-| **Course / Subject** | CTINASSL |
-| **Instructor** | Mr. Joseph Martin G. Gojo |
-| **Academic Year / Term** | AY 2026–2027, Term 2 |
+| **Block / Section** | _[your block]_ |
+| **Course / Subject** | _[course code and name]_ |
+| **Instructor** | _[instructor name]_ |
+| **Academic Year / Term** | _[e.g., AY 2026–2027, Term 1]_ |
 
 ---
 
@@ -40,12 +42,13 @@ A responsive, interactive React storefront inspired by UNIQLO, now with a Node.j
 - About page with animated count-up stats and an interactive timeline
 - Products page with gender tabs, 8 category filters, search, sort, color swatches, and size selection
 - Slide-in cart drawer with quantity controls, free-shipping progress bar, and toast notifications
+- Confirmation dialog before logging out
 
 **Backend-powered**
 - Register / log in with hashed passwords (bcrypt) and 7-day JWT sessions
-- Products, search, and filters served from the database
+- Products, search, and filters served from MongoDB
 - Wishlist saved per account, with a "Saved only" filter
-- Checkout creates an order; **prices and totals are recalculated on the server**
+- Checkout creates an order document with its items embedded; **prices and totals are recalculated on the server**
 - Orders page showing your order history
 - Shipping: free over ₱3,000, otherwise ₱150
 
@@ -57,7 +60,7 @@ A responsive, interactive React storefront inspired by UNIQLO, now with a Node.j
 |---|---|
 | Frontend | React 18, Vite, React Router v6, plain CSS, Context API |
 | Backend | Node.js, Express 5 |
-| Database | SQLite via `better-sqlite3` |
+| Database | MongoDB Atlas via Mongoose |
 | Security | `bcryptjs`, `jsonwebtoken`, `express-rate-limit` |
 
 ---
@@ -68,13 +71,14 @@ A responsive, interactive React storefront inspired by UNIQLO, now with a Node.j
 uniqlo-app/
 ├── server/
 │   ├── index.js           # Express app entry point
-│   ├── db.js              # SQLite schema + first-run seeding
+│   ├── db.js              # MongoDB connection + first-run seeding
 │   ├── auth.js            # JWT helpers + requireAuth middleware
 │   ├── seedData.js        # Sample product catalog
+│   ├── models/            # User, Product, Order, Counter (Mongoose schemas)
 │   └── routes/            # auth, products, wishlist, orders
 ├── src/
 │   ├── assets/            # hero.png, logo.png, images/
-│   ├── components/        # Navbar, CartDrawer, AuthModal, ProductCard, Toast, Layout
+│   ├── components/        # Navbar, CartDrawer, AuthModal, ConfirmDialog, ProductCard, Toast, Layout
 │   ├── context/           # CartContext, AuthContext
 │   ├── data/              # images.js, products.js
 │   ├── hooks/             # useReveal, useCountUp
@@ -93,28 +97,39 @@ uniqlo-app/
 ## 🚀 Getting Started
 
 ### Prerequisites
-- [Node.js](https://nodejs.org/) v18 or higher
-- npm
+- [Node.js](https://nodejs.org/) v18 or higher and npm
+- A free [MongoDB Atlas](https://www.mongodb.com/cloud/atlas/register) account
 
-### Installation
+### 1. Create the database (MongoDB Atlas)
+
+1. Sign in to Atlas and create a **free (M0)** cluster. Pick the region closest to you.
+2. **Database Access → Add New Database User.** Choose a username and a simple password (letters and numbers only avoids encoding problems). Give it the "Read and write to any database" role.
+3. **Network Access → Add IP Address.** Click **Add Current IP Address** (or "Allow access from anywhere" for a school project).
+4. **Database → Connect → Drivers.** Copy the connection string, which looks like `mongodb+srv://<username>:<password>@cluster0.xxxxx.mongodb.net/?retryWrites=true&w=majority`.
+5. Replace `<username>` and `<password>`, and **add the database name `uniqlo`** between the host and the `?`:
+   `mongodb+srv://myuser:mypass@cluster0.xxxxx.mongodb.net/uniqlo?retryWrites=true&w=majority`
+
+You do not need to create any collections. The server creates them and adds the sample products the first time it starts.
+
+### 2. Install and run
 
 ```bash
-# 1. Clone the repository
+# Clone the repository
 git clone https://github.com/<your-username>/<repo-name>.git
 cd <repo-name>
 
-# 2. Install dependencies
+# Install dependencies
 npm install
 
-# 3. Create your environment file
+# Create your environment file
 cp .env.example .env
-# then edit .env and set JWT_SECRET to a long random string
+# Open .env and set MONGODB_URI (from Atlas) and JWT_SECRET (any long random string)
 
-# 4. Run the frontend and backend together
+# Run the frontend and backend together
 npm run dev
 ```
 
-Open the URL Vite prints (usually `http://localhost:5173`). The API runs on `http://localhost:4000`, and Vite forwards `/api` requests to it automatically.
+On a successful start the terminal shows `[db] Connected to MongoDB`, then `[db] Seeded 28 products` (first run only) and `UNIQLO API running on http://localhost:4000`. Open the URL Vite prints (usually `http://localhost:5173`).
 
 ### Scripts
 
@@ -128,35 +143,59 @@ Open the URL Vite prints (usually `http://localhost:5173`). The API runs on `htt
 
 ### Environment variables
 
-| Variable | Default | Purpose |
+| Variable | Required | Purpose |
 |---|---|---|
-| `PORT` | `4000` | API port |
-| `JWT_SECRET` | dev fallback | Secret used to sign login tokens (required when `NODE_ENV=production`) |
-| `DB_PATH` | `server/data/uniqlo.db` | SQLite file location |
+| `MONGODB_URI` | Yes | MongoDB connection string (Atlas, or `mongodb://127.0.0.1:27017/uniqlo` for a local MongoDB) |
+| `JWT_SECRET` | Recommended (required when `NODE_ENV=production`) | Secret used to sign login tokens |
+| `ADMIN_EMAIL` | No | The account with this email becomes an **admin** (see Admin section) |
+| `PORT` | No (default `4000`) | API port |
 
-> If `better-sqlite3` fails to install, make sure you are on a current Node LTS. On some Linux setups you may need build tools (`sudo dnf install gcc-c++ make python3` on Fedora).
+### Troubleshooting
+
+| Problem | Fix |
+|---|---|
+| `MONGODB_URI is not set` | Create `.env` from `.env.example` and fill it in |
+| `bad auth` / `Authentication failed` | Wrong database username or password. Check Database Access in Atlas |
+| `Server selection timed out` / `ECONNREFUSED` | Your IP isn't allowed. Add it under Network Access in Atlas |
+| `querySrv ENOTFOUND` | Your network blocks the `mongodb+srv` DNS lookup. Try another network, or use Atlas's non-SRV connection string |
+| Data goes into a database called `test` | You forgot `/uniqlo` before the `?` in the connection string |
+| Postman returns `Session expired` | Old token from a previous database. Log in again |
 
 ---
 
 ## 🔌 API Reference
 
-All bodies are JSON. 🔒 = requires `Authorization: Bearer <token>`.
+All bodies are JSON. 🔒 = requires `Authorization: Bearer <token>`. 👑 = admin only (403 otherwise).
 
 | Method | Endpoint | Description |
 |---|---|---|
 | GET | `/api/health` | Health check |
-| POST | `/api/auth/register` | Create account `{ name, email, password }` |
+| POST | `/api/auth/register` | Create account `{ name, email, password }` (password min 8 chars) |
 | POST | `/api/auth/login` | Log in `{ email, password }` |
 | GET | `/api/auth/me` 🔒 | Current user |
 | GET | `/api/products` | List products. Query: `gender`, `category`, `q`, `sort` (`low`, `high`, `name`) |
 | GET | `/api/products/:id` | Single product |
+| POST | `/api/products` 🔒👑 | Create product `{ name, category, price, genders[], colors[], sizes[]? }` |
+| PUT | `/api/products/:id` 🔒👑 | Update product (same body as POST) |
+| DELETE | `/api/products/:id` 🔒👑 | Delete product (also removed from wishlists) |
 | GET | `/api/wishlist` 🔒 | Saved product ids |
 | POST | `/api/wishlist/:productId` 🔒 | Toggle a saved product |
 | POST | `/api/orders` 🔒 | Place order `{ items: [{ productId, color, size, qty }] }` |
 | GET | `/api/orders` 🔒 | Your order history |
 
-### Database tables
-`users`, `products`, `wishlist`, `orders`, `order_items`
+### 👑 Admin (manage products)
+
+Admins get an **Admin** link in the navbar → `/admin`, where they can search, add, edit and delete products.
+
+1. Add `ADMIN_EMAIL=you@example.com` to `server/.env` (or the project `.env`, wherever your other variables live).
+2. Register an account with that email (or, if it already exists, just restart the server — it gets promoted on startup).
+3. Log in — the **Admin** link appears.
+
+Alternatively, in Atlas open `users` → your user document → set `role` to `"admin"`.
+The role is checked in the database on every admin request and is never accepted from a request body.
+
+### Database collections
+`users` (wishlist is stored on the user), `products`, `orders` (items embedded), `counters`. View them in Atlas under **Database → Browse Collections**.
 
 ---
 
@@ -179,6 +218,7 @@ All images are registered in `src/data/images.js`. Replace the file in `src/asse
 ## 🗺️ Roadmap
 
 - [x] Backend and database
+- [x] Hosted cloud database (MongoDB Atlas)
 - [x] User authentication
 - [x] Persistent wishlist
 - [x] Order history

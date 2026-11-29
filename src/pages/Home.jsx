@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import images from '../data/images'
-import { PRODUCTS, COLLECTION_IDS, collectionImgs, formatPrice } from '../data/products'
+import { PRODUCTS, COLLECTION_IDS, collectionImgs, formatPrice, withImage } from '../data/products'
+import { api } from '../utils/api'
 import { useCart } from '../context/CartContext'
 import useReveal from '../hooks/useReveal'
 
@@ -17,7 +18,18 @@ export default function Home() {
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
-  const collection = COLLECTION_IDS.map((id) => PRODUCTS.find((p) => p.id === id))
+  // Start with the built-in sample data, then swap in the live products so edits
+  // and deletions made by an admin show up here too.
+  const [collection, setCollection] = useState(() =>
+    COLLECTION_IDS.map((id) => PRODUCTS.find((p) => p.id === id))
+  )
+  useEffect(() => {
+    api('/products')
+      .then(({ products }) =>
+        setCollection(COLLECTION_IDS.map((id) => products.find((p) => p.id === id)).filter(Boolean).map(withImage))
+      )
+      .catch(() => {})
+  }, [])
 
   return (
     <>

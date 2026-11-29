@@ -16,6 +16,12 @@ const limiter = rateLimit({
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
+// The account registered with ADMIN_EMAIL (from .env) becomes an admin.
+const isAdminEmail = (email) => {
+  const admin = String(process.env.ADMIN_EMAIL ?? '').trim().toLowerCase()
+  return admin !== '' && admin === email
+}
+
 // Values are forced to strings so objects like { "$gt": "" } can never reach a query (NoSQL injection).
 router.post('/register', limiter, async (req, res) => {
   const name = String(req.body?.name ?? '').trim()
@@ -27,7 +33,12 @@ router.post('/register', limiter, async (req, res) => {
   if (password.length < 8) return res.status(400).json({ error: 'Password must be at least 8 characters.' })
 
   try {
-    const user = await User.create({ name, email, passwordHash: bcrypt.hashSync(password, 10) })
+    const user = await User.create({
+      name,
+      email,
+      passwordHash: bcrypt.hashSync(password, 10),
+      role: isAdminEmail(email) ? 'admin' : 'user', // never taken from the request body
+    })
     res.status(201).json({ token: signToken(user), user: toUserJSON(user) })
   } catch (err) {
     // 11000 = duplicate key (email already registered)

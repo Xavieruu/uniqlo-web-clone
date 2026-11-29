@@ -1,4 +1,5 @@
 import jwt from 'jsonwebtoken'
+import { User } from './models/User.js'
 
 const isProd = process.env.NODE_ENV === 'production'
 let SECRET = process.env.JWT_SECRET
@@ -25,4 +26,12 @@ export function requireAuth(req, res, next) {
   } catch {
     res.status(401).json({ error: 'Session expired. Please log in again.' })
   }
+}
+
+// Use after requireAuth. The role is read from the database on every request,
+// so promoting or demoting someone takes effect immediately.
+export async function requireAdmin(req, res, next) {
+  const user = await User.findById(req.userId).select('role').lean()
+  if (!user || user.role !== 'admin') return res.status(403).json({ error: 'Admins only.' })
+  next()
 }

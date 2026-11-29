@@ -303,3 +303,39 @@
 .modal.confirm p { margin: 0 0 24px; color: #555; line-height: 1.5; font-size: 0.92rem; }
 .confirm-actions { display: flex; gap: 12px; }
 .confirm-actions .btn-outline, .confirm-actions .btn-solid { flex: 1; margin: 0; padding: 12px; font-size: 0.95rem; }
+
+/* ============ Admin ============ */
+.admin { max-width: 1100px; margin: 0 auto; padding: 44px 20px 90px; }
+.admin h1 { font-weight: 300; font-size: 2.4rem; }
+.admin .btn-outline { display: block; margin: 0 auto; }
+.admin-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin-bottom: 22px; }
+.muted { font-family: var(--font-ui); font-size: 0.8rem; color: #777; }
+.add-btn { width: auto; padding: 11px 22px; }
+.admin-table-wrap { overflow-x: auto; border: 1px solid #e3e3e3; }
+.admin-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; min-width: 720px; }
+.admin-table th { text-align: left; padding: 12px; background: #f6f6f6; font-family: var(--font-ui); font-weight: 600; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; }
+.admin-table td { padding: 10px 12px; border-top: 1px solid #eee; vertical-align: middle; }
+.admin-table tbody tr:hover { background: #fafafa; }
+.admin-table td img { width: 44px; height: 44px; object-fit: cover; background: var(--gray); }
+.admin-table .name { font-weight: 500; }
+.admin-table .empty { text-align: center; color: #777; padding: 30px; }
+.admin-table .actions { white-space: nowrap; }
+.admin-table .actions .link-btn { margin-right: 14px; font-size: 0.85rem; }
+.link-btn.danger { color: #c1121f; }
+.dots { display: inline-flex; gap: 5px; }
+.dots i { width: 14px; height: 14px; border-radius: 50%; border: 1px solid #bbb; display: block; }
+
+.modal.product-form { width: min(520px, 100%); max-height: 92vh; overflow-y: auto; }
+.product-form h3 { font-family: var(--font-ui); font-weight: 600; font-size: 1.3rem; margin-bottom: 16px; }
+.product-form form { gap: 16px; }
+.product-form select { padding: 11px 12px; border: 1px solid #bbb; font-size: 0.95rem; background: #fff; font-family: var(--font-body); }
+.product-form fieldset { border: 0; margin: 0; padding: 0; }
+.product-form legend { font-family: var(--font-ui); font-size: 0.82rem; margin-bottom: 8px; padding: 0; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.product-form .chip { flex-direction: row; align-items: center; gap: 6px; padding: 6px 12px; border: 1px solid #ccc; cursor: pointer; font-size: 0.82rem; transition: 0.15s; user-select: none; }
+.product-form .chip input { display: none; }
+.product-form .chip i { width: 12px; height: 12px; border-radius: 50%; border: 1px solid #aaa; display: block; }
+.product-form .chip.on { background: #000; color: #fff; border-color: #000; }
+.product-form .confirm-actions { margin-top: 4px; }
+@media (max-width: 520px) { .form-row { grid-template-columns: 1fr; } }

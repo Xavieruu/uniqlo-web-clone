@@ -6,6 +6,7 @@ import Home from './pages/Home'
 import About from './pages/About'
 import Products from './pages/Products'
 import Orders from './pages/Orders'
+import Admin from './pages/Admin'
 import './App.css'
 
 export default function App() {
@@ -19,6 +20,7 @@ export default function App() {
               <Route path="about" element={<About />} />
               <Route path="products" element={<Products />} />
               <Route path="orders" element={<Orders />} />
+              <Route path="admin" element={<Admin />} />
               <Route path="*" element={<Home />} />
             </Route>
           </Routes>

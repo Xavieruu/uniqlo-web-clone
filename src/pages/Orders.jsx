@@ -44,7 +44,7 @@ export default function Orders() {
             <header>
               <div>
                 <h3>Order #{o.id}</h3>
-                <span>{new Date(o.created_at.replace(' ', 'T') + 'Z').toLocaleString('en-PH')}</span>
+                <span>{new Date(o.created_at).toLocaleString('en-PH')}</span>
               </div>
               <b className="status">{o.status}</b>
             </header>

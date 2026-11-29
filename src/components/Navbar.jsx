@@ -17,15 +17,15 @@ export default function Navbar() {
   const { count, openCart } = useCart()
   const { user, openAuth, logout } = useAuth()
   const [menu, setMenu] = useState(false)
+  const [confirmOpen, setConfirmOpen] = useState(false)
 
   const links = [
     { to: '/', label: 'Home', end: true },
     { to: '/about', label: 'About' },
     { to: '/products', label: 'Products' },
     ...(user ? [{ to: '/orders', label: 'Orders' }] : []),
+    ...(user?.role === 'admin' ? [{ to: '/admin', label: 'Admin' }] : []),
   ]
-
-  const [confirmOpen, setConfirmOpen] = useState(false)
 
   return (
     <header className="navbar">
@@ -75,16 +75,16 @@ export default function Navbar() {
       </div>
 
       <ConfirmDialog
-      open={confirmOpen}
-      title="Log out?"
-      message="You’ll need to log in again to check out or see your saved items and orders. Items in your cart will stay."
-      confirmLabel="Log out"
-      onCancel={() => setConfirmOpen(false)}
-      onConfirm={() => {
-        setConfirmOpen(false)
-        logout()
+        open={confirmOpen}
+        title="Log out?"
+        message="You’ll need to log in again to check out or see your saved items and orders. Items in your cart will stay."
+        confirmLabel="Log out"
+        onCancel={() => setConfirmOpen(false)}
+        onConfirm={() => {
+          setConfirmOpen(false)
+          logout()
         }}
-/>
+      />
     </header>
   )
 }
