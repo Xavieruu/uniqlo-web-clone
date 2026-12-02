@@ -77,7 +77,7 @@ export default function Navbar() {
       <ConfirmDialog
         open={confirmOpen}
         title="Log out?"
-        message="You’ll need to log in again to check out or see your saved items and orders. Items in your cart will stay."
+        message="You’ll need to log in again to check out or see your saved items and orders. Your cart is saved to your account and will be here when you log back in."
         confirmLabel="Log out"
         onCancel={() => setConfirmOpen(false)}
         onConfirm={() => {

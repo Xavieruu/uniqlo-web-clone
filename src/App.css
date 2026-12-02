@@ -339,3 +339,11 @@
 .product-form .chip.on { background: #000; color: #fff; border-color: #000; }
 .product-form .confirm-actions { margin-top: 4px; }
 @media (max-width: 520px) { .form-row { grid-template-columns: 1fr; } }
+
+/* ============ Admin tabs + carts ============ */
+.admin-tabs { display: flex; gap: 6px; margin-bottom: 26px; border-bottom: 1px solid #ddd; }
+.admin-tabs button { background: none; border: 0; padding: 10px 18px; font-family: var(--font-ui); font-size: 0.9rem; cursor: pointer; color: #666; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.admin-tabs button.on { color: #000; border-bottom-color: #000; font-weight: 600; }
+.cart-lines { list-style: none; margin: 0; padding: 0; font-size: 0.85rem; }
+.cart-lines li { padding: 1px 0; }
+.admin .admin-head .btn-outline { margin: 0; }

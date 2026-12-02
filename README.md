@@ -24,13 +24,13 @@ A responsive, interactive React storefront inspired by UNIQLO, with a Node.js/Ex
 
 | | |
 |---|---|
-| **Developer** | Ashton Xavier E. Maitim |
+| **Developer** | Xavier |
 | **School** | National University Manila (NU Manila) |
 | **Program** | Bachelor of Science in Information Technology |
-| **Block / Section** | INF241 |
-| **Course / Subject** | CTINASSL - Information Assurance and Security |
-| **Instructor** | Mr. Joseph Martin G. Gojo |
-| **Academic Year / Term** | Term 2, AY 2026–2027 |
+| **Block / Section** | _[your block]_ |
+| **Course / Subject** | _[course code and name]_ |
+| **Instructor** | _[instructor name]_ |
+| **Academic Year / Term** | _[e.g., AY 2026–2027, Term 1]_ |
 
 ---
 
@@ -180,6 +180,10 @@ All bodies are JSON. 🔒 = requires `Authorization: Bearer <token>`. 👑 = adm
 | DELETE | `/api/products/:id` 🔒👑 | Delete product (also removed from wishlists) |
 | GET | `/api/wishlist` 🔒 | Saved product ids |
 | POST | `/api/wishlist/:productId` 🔒 | Toggle a saved product |
+| GET | `/api/cart` 🔒 | Your saved cart (with current product details) |
+| PUT | `/api/cart` 🔒 | Save your cart `{ items: [{ productId, color, size, qty }] }` (replaces the old one) |
+| DELETE | `/api/cart` 🔒 | Empty your saved cart |
+| GET | `/api/cart/all` 🔒👑 | Every user's saved cart (admin, read-only) |
 | POST | `/api/orders` 🔒 | Place order `{ items: [{ productId, color, size, qty }] }` |
 | GET | `/api/orders` 🔒 | Your order history |
 
@@ -194,8 +198,15 @@ Admins get an **Admin** link in the navbar → `/admin`, where they can search, 
 Alternatively, in Atlas open `users` → your user document → set `role` to `"admin"`.
 The role is checked in the database on every admin request and is never accepted from a request body.
 
+### 🛒 Saved carts
+
+While logged in, your cart is saved to MongoDB about a second after every change, so it follows you across devices and browsers.
+On login the saved cart is merged with the one in your browser (same item → the larger quantity wins). Placing an order clears it.
+Logged-out visitors keep a browser-only cart. Admins can watch everyone's carts live under **Admin → Carts**.
+Only the choices (product, color, size, quantity) are stored; prices always come from the products collection.
+
 ### Database collections
-`users` (wishlist is stored on the user), `products`, `orders` (items embedded), `counters`. View them in Atlas under **Database → Browse Collections**.
+`users` (wishlist is stored on the user), `products`, `orders` (items embedded), `carts` (one per user), `counters`. View them in Atlas under **Database → Browse Collections**.
 
 ---
 

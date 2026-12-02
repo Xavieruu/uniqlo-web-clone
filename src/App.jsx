@@ -7,12 +7,14 @@ import About from './pages/About'
 import Products from './pages/Products'
 import Orders from './pages/Orders'
 import Admin from './pages/Admin'
+import CartSync from './components/CartSync'
 import './App.css'
 
 export default function App() {
   return (
     <CartProvider>
       <AuthProvider>
+        <CartSync />
         <BrowserRouter>
           <Routes>
             <Route element={<Layout />}>

@@ -4,6 +4,7 @@ import { Product } from './models/Product.js'
 import { User } from './models/User.js'
 import { Order } from './models/Order.js'
 import { Counter } from './models/Counter.js'
+import { Cart } from './models/Cart.js'
 
 export const FREE_SHIPPING_THRESHOLD = 3000
 export const SHIPPING_FEE = 150
@@ -25,7 +26,7 @@ export async function initDb() {
   console.log(`[db] Connected to MongoDB (database: ${mongoose.connection.name})`)
 
   // Make sure unique indexes (like email) exist before accepting requests
-  await Promise.all([Product.init(), User.init(), Order.init()])
+  await Promise.all([Product.init(), User.init(), Order.init(), Cart.init()])
 
   if ((await Product.countDocuments()) === 0) {
     await Product.insertMany(PRODUCTS)

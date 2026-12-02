@@ -5,7 +5,7 @@ import { useCart } from './CartContext'
 const AuthContext = createContext(null)
 
 export function AuthProvider({ children }) {
-  const { showToast } = useCart()
+  const { showToast, clear } = useCart()
   const [user, setUser] = useState(null)
   const [ready, setReady] = useState(false)
   const [wishlist, setWishlist] = useState([])
@@ -50,6 +50,7 @@ export function AuthProvider({ children }) {
     finish(await api('/auth/register', { method: 'POST', body: { name, email, password } }))
 
   const logout = () => {
+    clear() // the saved copy stays on the server and comes back on next login
     setToken(null)
     setUser(null)
     setWishlist([])

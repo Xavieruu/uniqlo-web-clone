@@ -5,6 +5,7 @@ import { useCart } from '../context/CartContext'
 import { CATEGORIES, COLORS, formatPrice, withImage } from '../data/products'
 import ProductFormModal from '../components/ProductFormModal'
 import ConfirmDialog from '../components/ConfirmDialog'
+import AdminCarts from '../components/AdminCarts'
 
 const categoryLabel = (id) => CATEGORIES.find((c) => c.id === id)?.label ?? id
 
@@ -19,6 +20,7 @@ export default function Admin() {
   const [query, setQuery] = useState('')
   const [editing, setEditing] = useState(undefined) // undefined = closed, null = new, object = edit
   const [deleting, setDeleting] = useState(null)
+  const [tab, setTab] = useState('products')
 
   const load = useCallback(async () => {
     setLoading(true)
@@ -83,6 +85,13 @@ export default function Admin() {
 
   return (
     <section className="admin">
+      <div className="admin-tabs" role="tablist">
+        <button role="tab" aria-selected={tab === 'products'} className={tab === 'products' ? 'on' : ''} onClick={() => setTab('products')}>Products</button>
+        <button role="tab" aria-selected={tab === 'carts'} className={tab === 'carts' ? 'on' : ''} onClick={() => setTab('carts')}>Carts</button>
+      </div>
+
+      {tab === 'carts' ? <AdminCarts /> : (
+      <>
       <div className="admin-head">
         <div>
           <h1>Manage Products</h1>
@@ -162,6 +171,8 @@ export default function Admin() {
         onCancel={() => setDeleting(null)}
         onConfirm={confirmDelete}
       />
+      </>
+      )}
     </section>
   )
 }

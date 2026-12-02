@@ -23,6 +23,8 @@ function reducer(state, action) {
       return state.filter((i) => i.key !== action.key)
     case 'CLEAR':
       return []
+    case 'REPLACE':
+      return action.items
     default:
       return state
   }
@@ -49,6 +51,9 @@ export function CartProvider({ children }) {
       /* storage unavailable */
     }
   }, [items])
+
+  // Used by CartSync to swap in the cart loaded from the server
+  const replaceItems = useCallback((next) => dispatch({ type: 'REPLACE', items: next }), [])
 
   const showToast = useCallback((message) => {
     setToast({ message, id: Date.now() })
@@ -93,6 +98,7 @@ export function CartProvider({ children }) {
     decrease: (key) => dispatch({ type: 'DEC', key }),
     remove: (key) => dispatch({ type: 'REMOVE', key }),
     clear: () => dispatch({ type: 'CLEAR' }),
+    replaceItems,
     showToast,
   }
 

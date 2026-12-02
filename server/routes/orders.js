@@ -1,6 +1,7 @@
 import { Router } from 'express'
 import { Order, toOrderJSON } from '../models/Order.js'
 import { Product } from '../models/Product.js'
+import { Cart } from '../models/Cart.js'
 import { nextSeq } from '../models/Counter.js'
 import { FREE_SHIPPING_THRESHOLD, SHIPPING_FEE } from '../db.js'
 import { requireAuth } from '../auth.js'
@@ -61,6 +62,9 @@ router.post('/', async (req, res) => {
       qty: l.qty,
     })),
   })
+
+  // The order is placed, so the saved cart is no longer needed
+  await Cart.deleteOne({ user: req.userId })
 
   res.status(201).json({
     order: { id: order.orderNumber, subtotal: order.subtotal, shipping: order.shipping, total: order.total },
