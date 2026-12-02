@@ -57,6 +57,26 @@ export function AuthProvider({ children }) {
     showToast('Logged out')
   }
 
+  const updateName = async (name) => {
+    const { user: updated } = await api('/auth/me', { method: 'PUT', body: { name } })
+    setUser(updated)
+    showToast('Name updated')
+  }
+
+  const changePassword = async (currentPassword, newPassword) => {
+    await api('/auth/me/password', { method: 'PUT', body: { currentPassword, newPassword } })
+    showToast('Password changed')
+  }
+
+  const deleteAccount = async (password) => {
+    await api('/auth/me', { method: 'DELETE', body: { password } })
+    clear()
+    setToken(null)
+    setUser(null)
+    setWishlist([])
+    showToast('Your account was deleted')
+  }
+
   const toggleWishlist = async (productId) => {
     if (!user) {
       setAuthOpen(true)
@@ -81,6 +101,9 @@ export function AuthProvider({ children }) {
     login,
     register,
     logout,
+    updateName,
+    changePassword,
+    deleteAccount,
     toggleWishlist,
   }
 

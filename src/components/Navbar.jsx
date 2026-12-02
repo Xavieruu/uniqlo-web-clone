@@ -24,6 +24,7 @@ export default function Navbar() {
     { to: '/about', label: 'About' },
     { to: '/products', label: 'Products' },
     ...(user ? [{ to: '/orders', label: 'Orders' }] : []),
+    ...(user ? [{ to: '/account', label: 'Account' }] : []),
     ...(user?.role === 'admin' ? [{ to: '/admin', label: 'Admin' }] : []),
   ]
 

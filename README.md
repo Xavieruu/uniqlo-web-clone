@@ -173,6 +173,9 @@ All bodies are JSON. 🔒 = requires `Authorization: Bearer <token>`. 👑 = adm
 | POST | `/api/auth/register` | Create account `{ name, email, password }` (password min 8 chars) |
 | POST | `/api/auth/login` | Log in `{ email, password }` |
 | GET | `/api/auth/me` 🔒 | Current user |
+| PUT | `/api/auth/me` 🔒 | Change your name `{ name }` |
+| PUT | `/api/auth/me/password` 🔒 | Change password `{ currentPassword, newPassword }` |
+| DELETE | `/api/auth/me` 🔒 | Delete your account `{ password }` (also removes saved cart and wishlist; past orders are kept) |
 | GET | `/api/products` | List products. Query: `gender`, `category`, `q`, `sort` (`low`, `high`, `name`) |
 | GET | `/api/products/:id` | Single product |
 | POST | `/api/products` 🔒👑 | Create product `{ name, category, price, genders[], colors[], sizes[]? }` |
@@ -182,6 +185,8 @@ All bodies are JSON. 🔒 = requires `Authorization: Bearer <token>`. 👑 = adm
 | POST | `/api/wishlist/:productId` 🔒 | Toggle a saved product |
 | GET | `/api/cart` 🔒 | Your saved cart (with current product details) |
 | PUT | `/api/cart` 🔒 | Save your cart `{ items: [{ productId, color, size, qty }] }` (replaces the old one) |
+| PATCH | `/api/cart/items` 🔒 | Change one line's quantity `{ productId, color, size, qty }` |
+| DELETE | `/api/cart/items?productId=&color=&size=` 🔒 | Remove one line from your cart |
 | DELETE | `/api/cart` 🔒 | Empty your saved cart |
 | GET | `/api/cart/all` 🔒👑 | Every user's saved cart (admin, read-only) |
 | POST | `/api/orders` 🔒 | Place order `{ items: [{ productId, color, size, qty }] }` |
@@ -197,6 +202,10 @@ Admins get an **Admin** link in the navbar → `/admin`, where they can search, 
 
 Alternatively, in Atlas open `users` → your user document → set `role` to `"admin"`.
 The role is checked in the database on every admin request and is never accepted from a request body.
+
+### 👤 My Account
+
+Logged-in users get an **Account** page (navbar) to change their name, change their password, or delete their account (password required).
 
 ### 🛒 Saved carts
 

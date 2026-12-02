@@ -96,6 +96,36 @@ router.put('/', async (req, res) => {
   res.json({ items: cart.items, updatedAt: cart.updatedAt })
 })
 
+// Finds one line of your saved cart from { productId, color, size }
+const findLine = (cart, { productId, color, size }) =>
+  cart?.items.findIndex((i) => i.productId === Number(productId) && i.color === String(color ?? '') && i.size === String(size ?? '')) ?? -1
+
+// PATCH /api/cart/items  { productId, color, size, qty }  → change the quantity of one line (1–20)
+router.patch('/items', async (req, res) => {
+  const qty = Number(req.body?.qty)
+  if (!Number.isInteger(qty) || qty < 1 || qty > MAX_QTY) {
+    return res.status(400).json({ error: `Quantity must be a whole number from 1 to ${MAX_QTY}.` })
+  }
+  const cart = await Cart.findOne({ user: req.userId }).lean()
+  const at = findLine(cart, req.body ?? {})
+  if (at < 0) return res.status(404).json({ error: 'That item is not in your cart.' })
+
+  const items = cart.items.map((i, n) => (n === at ? { ...i, qty } : i))
+  const saved = await Cart.findOneAndUpdate({ user: req.userId }, { items }, { new: true }).lean()
+  res.json({ items: saved.items, updatedAt: saved.updatedAt })
+})
+
+// DELETE /api/cart/items?productId=1&color=Black&size=M  → remove one line from your cart
+router.delete('/items', async (req, res) => {
+  const cart = await Cart.findOne({ user: req.userId }).lean()
+  const at = findLine(cart, req.query)
+  if (at < 0) return res.status(404).json({ error: 'That item is not in your cart.' })
+
+  const items = cart.items.filter((_, n) => n !== at)
+  const saved = await Cart.findOneAndUpdate({ user: req.userId }, { items }, { new: true }).lean()
+  res.json({ items: saved.items, updatedAt: saved.updatedAt })
+})
+
 // DELETE /api/cart → empties your saved cart
 router.delete('/', async (req, res) => {
   await Cart.deleteOne({ user: req.userId })

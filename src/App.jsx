@@ -7,6 +7,7 @@ import About from './pages/About'
 import Products from './pages/Products'
 import Orders from './pages/Orders'
 import Admin from './pages/Admin'
+import Account from './pages/Account'
 import CartSync from './components/CartSync'
 import './App.css'
 
@@ -23,6 +24,7 @@ export default function App() {
               <Route path="products" element={<Products />} />
               <Route path="orders" element={<Orders />} />
               <Route path="admin" element={<Admin />} />
+              <Route path="account" element={<Account />} />
               <Route path="*" element={<Home />} />
             </Route>
           </Routes>
