@@ -181,6 +181,8 @@ All bodies are JSON. 🔒 = requires `Authorization: Bearer <token>`. 👑 = adm
 | POST | `/api/products` 🔒👑 | Create product `{ name, category, price, genders[], colors[], sizes[]? }` |
 | PUT | `/api/products/:id` 🔒👑 | Update product (same body as POST) |
 | DELETE | `/api/products/:id` 🔒👑 | Delete product (also removed from wishlists) |
+| GET | `/api/users` 🔒👑 | List all accounts (no passwords) |
+| DELETE | `/api/users/:id` 🔒👑 | Delete a customer account (also removes their saved cart and wishlist; past orders are kept). Admins and yourself are protected |
 | GET | `/api/wishlist` 🔒 | Saved product ids |
 | POST | `/api/wishlist/:productId` 🔒 | Toggle a saved product |
 | GET | `/api/cart` 🔒 | Your saved cart (with current product details) |
@@ -194,7 +196,7 @@ All bodies are JSON. 🔒 = requires `Authorization: Bearer <token>`. 👑 = adm
 
 ### 👑 Admin (manage products)
 
-Admins get an **Admin** link in the navbar → `/admin`, where they can search, add, edit and delete products.
+Admins get an **Admin** link in the navbar → `/admin` with three tabs: **Products** (search, add, edit, delete), **Carts** (everyone's saved carts, live) and **Users** (list and delete customer accounts; admin accounts are protected).
 
 1. Add `ADMIN_EMAIL=you@example.com` to `server/.env` (or the project `.env`, wherever your other variables live).
 2. Register an account with that email (or, if it already exists, just restart the server — it gets promoted on startup).

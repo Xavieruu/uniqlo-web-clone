@@ -9,6 +9,7 @@ import productRoutes from './routes/products.js'
 import wishlistRoutes from './routes/wishlist.js'
 import orderRoutes from './routes/orders.js'
 import cartRoutes from './routes/cart.js'
+import userRoutes from './routes/users.js'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const app = express()
@@ -23,6 +24,7 @@ app.use('/api/products', productRoutes)
 app.use('/api/wishlist', wishlistRoutes)
 app.use('/api/orders', orderRoutes)
 app.use('/api/cart', cartRoutes)
+app.use('/api/users', userRoutes)
 app.use('/api', (_req, res) => res.status(404).json({ error: 'Not found.' }))
 
 // In production, serve the built React app from the same server

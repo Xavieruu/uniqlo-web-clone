@@ -6,6 +6,7 @@ import { CATEGORIES, COLORS, formatPrice, withImage } from '../data/products'
 import ProductFormModal from '../components/ProductFormModal'
 import ConfirmDialog from '../components/ConfirmDialog'
 import AdminCarts from '../components/AdminCarts'
+import AdminUsers from '../components/AdminUsers'
 
 const categoryLabel = (id) => CATEGORIES.find((c) => c.id === id)?.label ?? id
 
@@ -88,9 +89,10 @@ export default function Admin() {
       <div className="admin-tabs" role="tablist">
         <button role="tab" aria-selected={tab === 'products'} className={tab === 'products' ? 'on' : ''} onClick={() => setTab('products')}>Products</button>
         <button role="tab" aria-selected={tab === 'carts'} className={tab === 'carts' ? 'on' : ''} onClick={() => setTab('carts')}>Carts</button>
+        <button role="tab" aria-selected={tab === 'users'} className={tab === 'users' ? 'on' : ''} onClick={() => setTab('users')}>Users</button>
       </div>
 
-      {tab === 'carts' ? <AdminCarts /> : (
+      {tab === 'carts' ? <AdminCarts /> : tab === 'users' ? <AdminUsers /> : (
       <>
       <div className="admin-head">
         <div>
