@@ -65,7 +65,17 @@ export function CartProvider({ children }) {
     return () => clearTimeout(t)
   }, [toast])
 
+  // Stock is per product (all sizes/colors together). `stock` is undefined for items without stock info.
+  const canAddMore = (id, stock, name) => {
+    if (stock == null) return true
+    const inCart = items.filter((i) => i.id === id).reduce((n, i) => n + i.qty, 0)
+    if (inCart < stock) return true
+    showToast(stock === 0 ? `${name} is out of stock` : `Only ${stock} of ${name} in stock`)
+    return false
+  }
+
   const addItem = (product, color, size) => {
+    if (!canAddMore(product.id, product.stock, product.name)) return
     const key = `${product.id}-${color}-${size}`
     dispatch({
       type: 'ADD',
@@ -75,6 +85,7 @@ export function CartProvider({ children }) {
         name: product.name,
         price: product.price,
         img: product.img,
+        stock: product.stock,
         color,
         size,
       },
@@ -94,7 +105,11 @@ export function CartProvider({ children }) {
     openCart: () => setOpen(true),
     closeCart: () => setOpen(false),
     addItem,
-    increase: (key) => dispatch({ type: 'INC', key }),
+    increase: (key) => {
+      const item = items.find((i) => i.key === key)
+      if (item && !canAddMore(item.id, item.stock, item.name)) return
+      dispatch({ type: 'INC', key })
+    },
     decrease: (key) => dispatch({ type: 'DEC', key }),
     remove: (key) => dispatch({ type: 'REMOVE', key }),
     clear: () => dispatch({ type: 'CLEAR' }),

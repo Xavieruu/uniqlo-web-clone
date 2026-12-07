@@ -10,7 +10,7 @@ const SAVE_DELAY_MS = 800
 // Turns a line from GET /api/cart into the shape the cart uses in the browser
 const fromServer = ({ productId, color, size, qty, product }) => {
   const p = withImage(product)
-  return { key: `${productId}-${color}-${size}`, id: p.id, name: p.name, price: p.price, img: p.img, color, size, qty }
+  return { key: `${productId}-${color}-${size}`, id: p.id, name: p.name, price: p.price, img: p.img, stock: p.stock, color, size, qty }
 }
 
 // Same item in both carts → keep the larger quantity (so logging in again never doubles it)

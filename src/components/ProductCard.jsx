@@ -9,11 +9,15 @@ export default function ProductCard({ product }) {
   const [color, setColor] = useState(product.colors[0])
   const [size, setSize] = useState(product.sizes[Math.floor(product.sizes.length / 2)])
   const liked = wishlist.includes(product.id)
+  const soldOut = product.stock === 0
+  const low = product.stock > 0 && product.stock <= 5
 
   return (
     <article className="product-card">
       <div className="product-img">
         <img src={product.img} alt={product.name} loading="lazy" />
+        {soldOut && <span className="stock-badge out">Out of stock</span>}
+        {low && <span className="stock-badge low">Only {product.stock} left</span>}
         <button
           className={`heart ${liked ? 'on' : ''}`}
           onClick={() => toggleWishlist(product.id)}
@@ -58,8 +62,8 @@ export default function ProductCard({ product }) {
           ))}
         </div>
 
-        <button className="btn-solid small" onClick={() => addItem(product, color, size)}>
-          Add to cart
+        <button className="btn-solid small" onClick={() => addItem(product, color, size)} disabled={soldOut}>
+          {soldOut ? 'Out of stock' : 'Add to cart'}
         </button>
       </div>
     </article>

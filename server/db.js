@@ -1,6 +1,6 @@
 import mongoose from 'mongoose'
 import { PRODUCTS } from './seedData.js'
-import { Product } from './models/Product.js'
+import { Product, DEFAULT_STOCK } from './models/Product.js'
 import { User } from './models/User.js'
 import { Order } from './models/Order.js'
 import { Counter } from './models/Counter.js'
@@ -32,6 +32,10 @@ export async function initDb() {
     await Product.insertMany(PRODUCTS)
     console.log(`[db] Seeded ${PRODUCTS.length} products`)
   }
+
+  // Products created before stock tracking existed get a starting stock
+  const { modifiedCount } = await Product.updateMany({ stock: { $exists: false } }, { $set: { stock: DEFAULT_STOCK } })
+  if (modifiedCount) console.log(`[db] Added stock (${DEFAULT_STOCK}) to ${modifiedCount} existing products`)
 
   // New products get ids after the highest existing one
   const top = await Product.findOne().sort({ id: -1 }).select('id').lean()

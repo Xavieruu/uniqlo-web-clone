@@ -3,7 +3,7 @@ import { Product, toProductJSON } from '../models/Product.js'
 import { User } from '../models/User.js'
 import { nextSeq } from '../models/Counter.js'
 import { requireAuth, requireAdmin } from '../auth.js'
-import { validateProduct } from '../productRules.js'
+import { validateProduct, parseStock, MAX_STOCK } from '../productRules.js'
 
 const router = Router()
 
@@ -69,6 +69,19 @@ router.put('/:id', requireAuth, requireAdmin, async (req, res) => {
   if (error) return res.status(400).json({ error })
 
   const product = await Product.findOneAndUpdate({ id }, value, { new: true, runValidators: true }).lean()
+  if (!product) return res.status(404).json({ error: 'Product not found.' })
+  res.json({ product: toProductJSON(product) })
+})
+
+// PATCH /api/products/:id/stock  { stock }  → set the number of items in stock
+router.patch('/:id/stock', requireAuth, requireAdmin, async (req, res) => {
+  const id = parseId(req.params.id)
+  if (id === null) return res.status(404).json({ error: 'Product not found.' })
+
+  const stock = parseStock(req.body?.stock)
+  if (stock === null) return res.status(400).json({ error: `Stock must be a whole number from 0 to ${MAX_STOCK.toLocaleString('en-US')}.` })
+
+  const product = await Product.findOneAndUpdate({ id }, { stock }, { new: true }).lean()
   if (!product) return res.status(404).json({ error: 'Product not found.' })
   res.json({ product: toProductJSON(product) })
 })

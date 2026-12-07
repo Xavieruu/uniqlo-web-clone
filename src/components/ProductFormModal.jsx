@@ -14,6 +14,7 @@ export default function ProductFormModal({ product, onClose, onSaved }) {
     genders: product?.genders ?? [],
     colors: product?.colors ?? [],
     sizes: product?.sizes?.join(', ') ?? '',
+    stock: product?.stock ?? 50,
   })
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
@@ -38,6 +39,7 @@ export default function ProductFormModal({ product, onClose, onSaved }) {
         name: form.name,
         category: form.category,
         price: Number(form.price),
+        stock: Number(form.stock),
         genders: form.genders,
         colors: form.colors,
         // Leave empty to use the standard sizes for the chosen genders
@@ -80,6 +82,11 @@ export default function ProductFormModal({ product, onClose, onSaved }) {
               <input type="number" min="0" step="1" value={form.price} onChange={set('price')} required />
             </label>
           </div>
+
+          <label>
+            Stock <small>(items available to buy)</small>
+            <input type="number" min="0" step="1" value={form.stock} onChange={set('stock')} required />
+          </label>
 
           <fieldset>
             <legend>Gender</legend>

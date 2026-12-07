@@ -178,8 +178,9 @@ All bodies are JSON. 🔒 = requires `Authorization: Bearer <token>`. 👑 = adm
 | DELETE | `/api/auth/me` 🔒 | Delete your account `{ password }` (also removes saved cart and wishlist; past orders are kept) |
 | GET | `/api/products` | List products. Query: `gender`, `category`, `q`, `sort` (`low`, `high`, `name`) |
 | GET | `/api/products/:id` | Single product |
-| POST | `/api/products` 🔒👑 | Create product `{ name, category, price, genders[], colors[], sizes[]? }` |
-| PUT | `/api/products/:id` 🔒👑 | Update product (same body as POST) |
+| POST | `/api/products` 🔒👑 | Create product `{ name, category, price, genders[], colors[], sizes[]?, stock? }` (stock defaults to 50) |
+| PUT | `/api/products/:id` 🔒👑 | Update product (same body as POST; leaving `stock` out keeps the current stock) |
+| PATCH | `/api/products/:id/stock` 🔒👑 | Set the stock `{ stock }` (whole number, 0 or more) |
 | DELETE | `/api/products/:id` 🔒👑 | Delete product (also removed from wishlists) |
 | GET | `/api/users` 🔒👑 | List all accounts (no passwords) |
 | DELETE | `/api/users/:id` 🔒👑 | Delete a customer account (also removes their saved cart and wishlist; past orders are kept). Admins and yourself are protected |
@@ -204,6 +205,14 @@ Admins get an **Admin** link in the navbar → `/admin` with three tabs: **Produ
 
 Alternatively, in Atlas open `users` → your user document → set `role` to `"admin"`.
 The role is checked in the database on every admin request and is never accepted from a request body.
+
+### 📦 Stock
+
+Every product has a `stock` number (saved in MongoDB; existing products get 50 the first time the server starts).
+- **Admin:** edit it directly in the **Stock** column of Admin → Products (press Enter or click away to save), or in the Add/Edit form. Low stock (5 or fewer) is highlighted amber, 0 red.
+- **Shop:** cards show **Only N left** at 5 or fewer and **Out of stock** (button disabled) at 0. You can't add more to the cart than is in stock.
+- **Checkout:** the server re-checks stock and deducts it in the same step. If someone else bought the last items first, checkout is refused (409) with a message like "Only 2 of Hooded Puffer Jacket left", and nothing is deducted. If saving the order fails, the stock is given back.
+- Stock is per product (all sizes and colors share it).
 
 ### 👤 My Account
 

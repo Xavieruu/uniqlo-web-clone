@@ -7,6 +7,7 @@ import ProductFormModal from '../components/ProductFormModal'
 import ConfirmDialog from '../components/ConfirmDialog'
 import AdminCarts from '../components/AdminCarts'
 import AdminUsers from '../components/AdminUsers'
+import StockCell from '../components/StockCell'
 
 const categoryLabel = (id) => CATEGORIES.find((c) => c.id === id)?.label ?? id
 
@@ -128,6 +129,7 @@ export default function Admin() {
                 <th>Name</th>
                 <th>Category</th>
                 <th>Price</th>
+                <th>Stock</th>
                 <th>For</th>
                 <th>Colors</th>
                 <th></th>
@@ -141,6 +143,12 @@ export default function Admin() {
                   <td className="name">{p.name}</td>
                   <td>{categoryLabel(p.category)}</td>
                   <td>{formatPrice(p.price)}</td>
+                  <td>
+                    <StockCell
+                      product={p}
+                      onChanged={(u) => setProducts((list) => list.map((x) => (x.id === u.id ? { ...x, stock: u.stock } : x)))}
+                    />
+                  </td>
                   <td>{p.genders.join(', ')}</td>
                   <td>
                     <span className="dots">
@@ -154,7 +162,7 @@ export default function Admin() {
                 </tr>
               ))}
               {!loading && visible.length === 0 && (
-                <tr><td colSpan={8} className="empty">No products found.</td></tr>
+                <tr><td colSpan={9} className="empty">No products found.</td></tr>
               )}
             </tbody>
           </table>

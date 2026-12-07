@@ -14,6 +14,14 @@ export const defaultSizes = (genders) =>
 const uniqueStrings = (v) =>
   Array.isArray(v) ? [...new Set(v.map((x) => String(x).trim()).filter(Boolean))] : []
 
+export const MAX_STOCK = 1000000
+
+// Accepts a whole number (or a string of digits) from 0 to MAX_STOCK. Returns the number, or null if invalid.
+export function parseStock(raw) {
+  const n = typeof raw === 'number' ? raw : typeof raw === 'string' && /^\d+$/.test(raw.trim()) ? Number(raw) : NaN
+  return Number.isInteger(n) && n >= 0 && n <= MAX_STOCK ? n : null
+}
+
 // Returns { error } or { value } — value only ever contains the fields we allow.
 export function validateProduct(body) {
   const b = body && typeof body === 'object' ? body : {}
@@ -47,5 +55,14 @@ export function validateProduct(body) {
     return { error: 'Use at most 12 sizes, each up to 6 characters (for example S, M, L).' }
   }
 
-  return { value: { name, category, price, genders, colors, sizes } }
+  const value = { name, category, price, genders, colors, sizes }
+
+  // Stock is optional: new products default to DEFAULT_STOCK, edits that leave it out keep the current stock.
+  if (b.stock !== undefined) {
+    const stock = parseStock(b.stock)
+    if (stock === null) return { error: `Stock must be a whole number from 0 to ${MAX_STOCK.toLocaleString('en-US')}.` }
+    value.stock = stock
+  }
+
+  return { value }
 }
